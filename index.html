@@ -1290,18 +1290,18 @@ function cviHover(i){if(!CVI)return;const s=CVI.ss[i],t=totImp(s),c=$('cviCard')
  let l=px+14;if(l+cw>wr.width)l=px-cw-14;if(l<0)l=Math.max(0,(wr.width-cw)/2);c.style.left=l+'px';c.style.top=Math.max(0,Math.min(wr.height-chh,py-chh/2))+'px'}
 function cviOut(){const c=$('cviCard');if(c)c.classList.remove('on')}
 const siteStrAv=s=>{const t=+s.totStr||+s.totalStrings||0,d=+s.strDown||0;return t>0?Math.max(0,1-d/t):(+s.strAv||0)};
-const siteAdirain=s=>(+s.dataAv||0)*(+s.invAv||0)*siteStrAv(s);
+const siteAdirain=s=>((+s.dataAv||0)+(+s.invAv||0)+siteStrAv(s))/3;
 function availVals(S){const avg=f=>S.length?sum(S,f)/S.length:0;const tS=sum(S,s=>+s.totStr||+s.totalStrings||0),tD=sum(S,s=>+s.strDown||0);
  const st=tS>0?Math.max(0,1-tD/tS):avg(siteStrAv),da=avg(s=>+s.dataAv||0),iv=avg(s=>+s.invAv||0);
- return {dsd:avg(s=>+s.dsd||0),data:da,inv:iv,str:st,adi:da*iv*st}}
+ return {dsd:avg(s=>+s.dsd||0),data:da,inv:iv,str:st,adi:(da+iv+st)/3}}
 function availCard(S){const v=availVals(S),cl=x=>x>=.98?C.green:x>=.95?C.cyan:x>=.9?C.orange:C.red;
  return `<div class="card kpi clk" onclick="kpiModal('avail')"><small>Availability</small>
  <div class="avk"><div><em>DSD AVAIL.</em><b style="color:${cl(v.dsd)}">${pct(v.dsd)}</b></div><div><em>ADIRAIN AVAIL.</em><b style="color:${cl(v.adi)}">${pct(v.adi)}</b></div></div>
- <span>Adirain = Data × Inverter × String</span>${miniBars(S.map(siteAdirain).sort((a,b)=>b-a),C.green)}<div class="hint">👆 Click for details</div></div>`}
+ <span>Adirain = average of Data, Inverter &amp; String</span>${miniBars(S.map(siteAdirain).sort((a,b)=>b-a),C.green)}<div class="hint">👆 Click for details</div></div>`}
 function availModal(){const S=SITES,v=availVals(S),cl=x=>x>=.98?C.green:x>=.95?C.cyan:x>=.9?C.orange:C.red;modalSites=S.map(s=>s.name);
  const ss=[...S].sort((a,b)=>siteAdirain(a)-siteAdirain(b));
  const h=`<div class="g g5e" style="margin-bottom:12px">${[['DSD Availability',v.dsd,'DSD-adjusted uptime of the portfolio'],['Adirain Availability',v.adi,'Data × Inverter × String'],['Data Availability',v.data,'Data points received after QC'],['Inverter Availability',v.inv,'Inverter operational uptime'],['String Availability',v.str,'Strings up vs configured']].map(([l,x,d])=>`<div class="sbox kpi" style="margin:0"><small>${l}</small><b style="color:${cl(x)}">${pct(x)}</b><span>${d}</span></div>`).join('')}</div>
- <div class="note">DSD Availability = average of the site DSD-adjusted availability. Adirain Availability = average Data availability × average Inverter availability × portfolio String availability (strings up ÷ strings connected). Site rows use the same formula per site.</div>`
+ <div class="note">DSD Availability = average of the site DSD-adjusted availability. Adirain Availability = average of Data availability, Inverter availability and String availability (strings up ÷ strings connected). Site rows use the same formula per site.</div>`
  +sec('Lowest 10 sites — Adirain availability',hbars(ss.slice(0,10).map(s=>({l:s.name,s:s.name,v:+(siteAdirain(s)*100).toFixed(1)})),C.green,x=>x+'%'))
  +tbl(['Site','DSD','Data','Inverter','String','Adirain'],ss.map(s=>[s.name,pct(+s.dsd||0),pct(+s.dataAv||0),pct(+s.invAv||0),pct(siteStrAv(s)),`<b style="color:${cl(siteAdirain(s))}">${pct(siteAdirain(s))}</b>`]));
  showM('Availability — DSD & Adirain',h)}
