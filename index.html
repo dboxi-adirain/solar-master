@@ -1297,7 +1297,7 @@ function availVals(S){const avg=f=>S.length?sum(S,f)/S.length:0;const tS=sum(S,s
  return {dsd:avg(s=>+s.dsd||0),data:da,inv:iv,str:st,adi:(da+iv+st)/3}}
 function availCard(S){const v=availVals(S),cl=x=>x>=.98?C.green:x>=.95?C.cyan:x>=.9?C.orange:C.red;
  return `<div class="card kpi clk" onclick="kpiModal('avail')"><small>Availability</small>
- <div class="avk"><div><em>DSD AVAIL.</em><b style="color:${cl(v.dsd)}">${pct(v.dsd)}</b></div><div><em>ADIRAIN AVAIL.</em><b style="color:${cl(v.adi)}">${pct(v.adi)}</b></div></div>
+ <div class="avk"><div><em>Client AVAIL.</em><b style="color:${cl(v.dsd)}">${pct(v.dsd)}</b></div><div><em>ADIRAIN AVAIL.</em><b style="color:${cl(v.adi)}">${pct(v.adi)}</b></div></div>
  <span>Adirain = average of Data, Inverter &amp; String</span>${miniBars(S.map(siteAdirain).sort((a,b)=>b-a),C.green)}<div class="hint">👆 Click for details</div></div>`}
 function availModal(){const S=SITES,v=availVals(S),cl=x=>x>=.98?C.green:x>=.95?C.cyan:x>=.9?C.orange:C.red;modalSites=S.map(s=>s.name);
  const ss=[...S].sort((a,b)=>siteAdirain(a)-siteAdirain(b));
